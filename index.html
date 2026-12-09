@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VibeLive — Live Voice Room, Chat & Owner Coin Desk</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #090b10;
+      --surface: #121622;
+      --surface-2: #181e2e;
+      --text: #f4f6fb;
+      --muted: #9aa3b8;
+      --accent: #7c5cff;
+      --accent-2: #00d4b6;
+      --gold: #f5b942;
+      --border: rgba(255, 255, 255, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(124, 92, 255, 0.22), transparent 42%),
+        radial-gradient(circle at 85% 10%, rgba(0, 212, 182, 0.14), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .glass-surface {
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .glass-sub {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    @keyframes pulseRing {
+      0% {
+        box-shadow: 0 0 0 0 rgba(0, 212, 182, 0.65);
+      }
+      70% {
+        box-shadow: 0 0 0 10px rgba(0, 212, 182, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(0, 212, 182, 0);
+      }
+    }
+
+    .speaking-ring {
+      animation: pulseRing 1.6s infinite;
+    }
+
+    @keyframes floatGift {
+      0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.75);
+      }
+      20% {
+        opacity: 1;
+        transform: translateY(0px) scale(1.08);
+      }
+      80% {
+        opacity: 1;
+        transform: translateY(-28px) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-54px) scale(0.9);
+      }
+    }
+
+    .gift-toast {
+      animation: floatGift 2.3s ease-out forwards;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#7c5cff] selection:text-white">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-[#090b10]/85 border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#00d4b6] shadow-[0_0_12px_#00d4b6]" aria-hidden="true"></span>
+          <span class="text-lg sm:text-xl font-extrabold tracking-tight">VibeLive</span>
+        </div>
+        <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#00d4b6]/15 text-[#00d4b6] border border-[#00d4b6]/30">
+          Live Room
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <span id="role-badge" class="text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-full bg-[#f5b942]/15 text-[#f5b942] border border-[#f5b942]/35">
+          Owner: Sachin Rathore
+        </span>
+        <button
+          id="toggle-role-btn"
+          type="button"
+          class="text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-full bg-[#181e2e] hover:bg-[#222a40] text-white border border-white/15 transition cursor-pointer"
+        >
+          Switch to Buyer View
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-5 sm:py-7 space-y-6">
+    <!-- Hero Banner & Active User Switcher -->
+    <section class="glass-surface rounded-2xl p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 relative overflow-hidden">
+      <div class="space-y-1.5 max-w-2xl">
+        <p class="text-xs font-semibold uppercase tracking-wider text-[#7c5cff]">Real-Time Social Voice & Virtual Gifting</p>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+          VibeLive Stage &amp; Coin Desk
+        </h1>
+        <p class="text-sm text-[#9aa3b8]">
+          Take a seat in the live voice room, chat with the room, drop animated gifts with coins, and buy coins directly from Owner <strong class="text-white">Sachin Rathore</strong>.
+        </p>
+      </div>
+
+      <div class="glass-sub rounded-xl p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center gap-2.5 min-w-0 lg:min-w-[310px]">
+        <div class="flex-1 min-w-0">
+          <label for="active-user-input" class="block text-[11px] uppercase tracking-wider text-[#9aa3b8] mb-1">
+            Active User Handle
+          </label>
+          <input
+            id="active-user-input"
+            type="text"
+            value="GuestUser1"
+            maxlength="24"
+            class="w-full px-3 py-2 rounded-lg bg-[#090b10] border border-white/10 text-sm font-medium text-white focus:outline-none focus:border-[#7c5cff]"
+            placeholder="Enter username"
+          />
+        </div>
+        <button
+          id="sync-user-btn"
+          type="button"
+          class="px-3.5 py-2 rounded-lg bg-[#7c5cff] hover:bg-[#6b4bf5] text-white text-xs sm:text-sm font-semibold transition cursor-pointer shrink-0"
+        >
+          Set User
+        </button>
+      </div>
+    </section>
+
+    <!-- Coin Statistics Bar -->
+    <section aria-label="Coin Statistics" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="glass-surface rounded-2xl p-4">
+        <div class="text-xs text-[#9aa3b8] font-medium">App Owner</div>
+        <div class="mt-1 text-base sm:text-lg font-bold text-white truncate">Sachin Rathore</div>
+        <div class="mt-1 text-[11px] text-[#f5b942]">Verified Coin Desk</div>
+      </div>
+
+      <div class="glass-surface rounded-2xl p-4">
+        <div class="text-xs text-[#9aa3b8] font-medium">Owner Coin Vault</div>
+        <div id="owner-vault-stat" class="mt-1 text-xl sm:text-2xl font-extrabold text-[#f5b942]">10,000</div>
+        <div class="mt-1 text-[11px] text-[#9aa3b8]">Available Owner Supply</div>
+      </div>
+
+      <div class="glass-surface rounded-2xl p-4">
+        <div class="text-xs text-[#9aa3b8] font-medium">Total Coins Distributed</div>
+        <div id="distributed-stat" class="mt-1 text-xl sm:text-2xl font-extrabold text-[#00d4b6]">0</div>
+        <div class="mt-1 text-[11px] text-[#9aa3b8]">Granted &amp; Gifted Circulation</div>
+      </div>
+
+      <div class="glass-surface rounded-2xl p-4">
+        <div class="text-xs text-[#9aa3b8] font-medium">Active User Balance</div>
+        <div id="active-balance-stat" class="mt-1 text-xl sm:text-2xl font-extrabold text-white">0</div>
+        <div id="active-user-sub" class="mt-1 text-[11px] text-[#7c5cff] truncate">GuestUser1</div>
+      </div>
+    </section>
+
+    <!-- Live Voice Room & Live Room Chat -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 relative">
+      <!-- Floating Gift / Reaction Animation Layer -->
+      <div
+        id="gift-fx-layer"
+        class="pointer-events-none fixed inset-x-0 bottom-24 z-40 flex flex-col items-center gap-2 px-4"
+        aria-live="polite"
+      ></div>
+
+      <!-- Left: Multi-User Voice Seats & Virtual Gifts -->
+      <div class="lg:col-span-7 glass-surface rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-5">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-lg font-bold flex items-center gap-2">
+                <span>Live Voice Room Seats</span>
+              </h2>
+              <p class="text-xs text-[#9aa3b8]">Tap an open seat to join or click your seat to mute/leave.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                id="self-mute-btn"
+                type="button"
+                class="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#181e2e] hover:bg-[#232b42] border border-white/10 text-white transition cursor-pointer"
+              >
+                Mic: Unmuted
+              </button>
+              <button
+                id="leave-seat-btn"
+                type="button"
+                class="px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 transition cursor-pointer"
+              >
+                Leave Seat
+              </button>
+            </div>
+          </div>
+
+          <!-- 6 Voice Seats Grid -->
+          <div id="voice-seats-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- Quick Reactions & Virtual Gifts Bar -->
+        <div class="glass-sub rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#f5b942]">
+              Drop Virtual Gifts (Uses Active User Coins)
+            </span>
+            <span id="gift-feedback" class="text-xs text-[#00d4b6] font-medium"></span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button
+              type="button"
+              data-gift-name="Rose Vibe"
+              data-gift-emoji="🌹"
+              data-gift-cost="10"
+              class="gift-btn glass-surface hover:border-[#f5b942] rounded-xl p-2.5 text-left transition cursor-pointer"
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-xl">🌹</span>
+                <span class="text-xs font-bold text-[#f5b942]">10 🪙</span>
+              </div>
+              <div class="text-xs font-semibold mt-1">Rose Vibe</div>
+            </button>
+
+            <button
+              type="button"
+              data-gift-name="Mic Drop"
+              data-gift-emoji="🎤"
+              data-gift-cost="25"
+              class="gift-btn glass-surface hover:border-[#f5b942] rounded-xl p-2.5 text-left transition cursor-pointer"
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-xl">🎤</span>
+                <span class="text-xs font-bold text-[#f5b942]">25 🪙</span>
+              </div>
+              <div class="text-xs font-semibold mt-1">Mic Drop</div>
+            </button>
+
+            <button
+              type="button"
+              data-gift-name="Neon Crown"
+              data-gift-emoji="👑"
+              data-gift-cost="50"
+              class="gift-btn glass-surface hover:border-[#f5b942] rounded-xl p-2.5 text-left transition cursor-pointer"
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-xl">👑</span>
+                <span class="text-xs font-bold text-[#f5b942]">50 🪙</span>
+              </div>
+              <div class="text-xs font-semibold mt-1">Neon Crown</div>
+            </button>
+
+            <button
+              type="button"
+              data-gift-name="Supernova"
+              data-gift-emoji="🚀"
+              data-gift-cost="100"
+              class="gift-btn glass-surface hover:border-[#f5b942] rounded-xl p-2.5 text-left transition cursor-pointer"
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-xl">🚀</span>
+                <span class="text-xs font-bold text-[#f5b942]">100 🪙</span>
+              </div>
+              <div class="text-xs font-semibold mt-1">Supernova</div>
+            </button>
+          </div>
+
+          <!-- Free Live Emoji Reactions -->
+          <div class="flex items-center gap-2 pt-1 flex-wrap">
+            <span class="text-[11px] text-[#9aa3b8] mr-1">Free Pulse:</span>
+            <button type="button" data-reaction="🔥" class="reaction-btn px-2.5 py-1 rounded-lg bg-[#090b10] hover:bg-white/10 border border-white/10 text-sm cursor-pointer">🔥</button>
+            <button type="button" data-reaction="💜" class="reaction-btn px-2.5 py-1 rounded-lg bg-[#090b10] hover:bg-white/10 border border-white/10 text-sm cursor-pointer">💜</button>
+            <button type="button" data-reaction="👏" class="reaction-btn px-2.5 py-1 rounded-lg bg-[#090b10] hover:bg-white/10 border border-white/10 text-sm cursor-pointer">👏</button>
+            <button type="button" data-reaction="⚡" class="reaction-btn px-2.5 py-1 rounded-lg bg-[#090b10] hover:bg-white/10 border border-white/10 text-sm cursor-pointer">⚡</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Live Room Text Chat -->
+      <div class="lg:col-span-5 glass-surface rounded-2xl p-4 sm:p-5 flex flex-col h-[460px] sm:h-[500px]">
+        <div class="flex items-center justify-between pb-3 border-b border-white/10">
+          <div>
+            <h2 class="text-lg font-bold">Live Room Chat</h2>
+            <p class="text-xs text-[#9aa3b8]">Real-time room chatter &amp; gift alerts</p>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#7c5cff]/15 text-[#a792ff] border border-[#7c5cff]/30">
+            Stage Chat
+          </span>
+        </div>
+
+        <div id="chat-messages" class="flex-1 overflow-y-auto custom-scroll py-3 space-y-2.5 pr-1"></div>
+
+        <form id="chat-form" class="pt-3 border-t border-white/10 flex items-center gap-2">
+          <input
+            id="chat-input"
+            type="text"
+            placeholder="Say something to the room..."
+            maxlength="180"
+            class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#181e2e] border border-white/10 text-sm text-white placeholder-[#9aa3b8] focus:outline-none focus:border-[#7c5cff]"
+          />
+          <button
+            type="submit"
+            class="px-4 py-2.5 rounded-xl bg-[#7c5cff] hover:bg-[#6b4bf5] text-white text-sm font-semibold transition cursor-pointer shrink-0"
+          >
+            Send
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Buy Coins from Owner & Owner Coin Control -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <!-- Buy Coins from Owner -->
+      <div class="glass-surface rounded-2xl p-4 sm:p-6 space-y-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#f5b942]">Direct Coin Store</span>
+          <h2 class="text-xl font-bold mt-0.5">Buy Coins from Owner</h2>
+          <p class="text-xs sm:text-sm text-[#9aa3b8] mt-1">
+            Select a coin pack to submit a purchase request to Owner <strong class="text-white">Sachin Rathore</strong>.
+          </p>
+        </div>
+
+        <div>
+          <label for="buyer-name-input" class="block text-xs font-medium text-[#9aa3b8] mb-1.5">
+            Buyer Username
+          </label>
+          <input
+            id="buyer-name-input"
+            type="text"
+            value="GuestUser1"
+            maxlength="24"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#181e2e] border border-white/10 text-sm text-white focus:outline-none focus:border-[#f5b942]"
+          />
+        </div>
+
+        <div id="coin-packs-grid" class="grid grid-cols-3 gap-2.5 sm:gap-3">
+          <button
+            type="button"
+            data-coins="100"
+            data-price="99"
+            class="pack-btn rounded-xl p-3 text-center bg-[#181e2e] border-2 border-[#f5b942] transition cursor-pointer"
+          >
+            <div class="text-sm sm:text-base font-extrabold text-[#f5b942]">100 Coins</div>
+            <div class="text-xs text-[#9aa3b8] mt-0.5 font-semibold">₹99</div>
+          </button>
+
+          <button
+            type="button"
+            data-coins="500"
+            data-price="449"
+            class="pack-btn rounded-xl p-3 text-center bg-[#181e2e] border border-white/10 hover:border-white/30 transition cursor-pointer"
+          >
+            <div class="text-sm sm:text-base font-extrabold text-[#f5b942]">500 Coins</div>
+            <div class="text-xs text-[#9aa3b8] mt-0.5 font-semibold">₹449</div>
+          </button>
+
+          <button
+            type="button"
+            data-coins="1200"
+            data-price="999"
+            class="pack-btn rounded-xl p-3 text-center bg-[#181e2e] border border-white/10 hover:border-white/30 transition cursor-pointer"
+          >
+            <div class="text-sm sm:text-base font-extrabold text-[#f5b942]">1,200 Coins</div>
+            <div class="text-xs text-[#9aa3b8] mt-0.5 font-semibold">₹999</div>
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          <button
+            id="request
